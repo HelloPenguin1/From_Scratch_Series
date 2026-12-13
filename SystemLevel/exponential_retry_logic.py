@@ -16,6 +16,8 @@ def call_llm_api(prompt):
     return f"Response to message: {prompt}"
 
 
+#Source: https://apxml.com/courses/prompt-engineering-llm-application-development/chapter-7-output-parsing-validation-reliability/implementing-retry-mechanisms
+
 MAX_RETRIES = 3
 RETRY_DELAY_SECONDS = 1
 
