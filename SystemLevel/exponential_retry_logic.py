@@ -18,8 +18,6 @@ def call_llm_api(prompt):
 
 #Source: https://apxml.com/courses/prompt-engineering-llm-application-development/chapter-7-output-parsing-validation-reliability/implementing-retry-mechanisms
 
-MAX_RETRIES = 3
-RETRY_DELAY_SECONDS = 1
 
 def llm_call_with_exp_retry(prompt, base_delay, max_retries, max_delay):
     '''
@@ -34,7 +32,7 @@ def llm_call_with_exp_retry(prompt, base_delay, max_retries, max_delay):
     '''
     last_exception = None
     
-    for attempt in range(MAX_RETRIES):
+    for attempt in range(max_retries):
         try:
             response = call_llm_api(prompt)
             parsed = parse_and_validate(response)
@@ -42,10 +40,10 @@ def llm_call_with_exp_retry(prompt, base_delay, max_retries, max_delay):
                 raise ValueError('Response not able to be validated')
             return parsed
             
-        except (requests.request) as e:   # exception raised, handle with retry logic
+        except (requests.exceptions.RequestException, ValueError, RateLimitError) as e:   # exception raised, handle with retry logic
             print(f'Raised {attempt+1} failed: {e}')
             last_exception = e
-            if attempt < MAX_RETRIES - 1:
+            if attempt < max_retries - 1:
                 #if we got attempts left 
                 jitter = random.uniform(0,1)
                 backoff_time = base_delay * (2 ** attempt)
@@ -57,7 +55,7 @@ def llm_call_with_exp_retry(prompt, base_delay, max_retries, max_delay):
                 raise last_exception  #reraise after final attempt
                 
                 
-            
+            x
             
             
             
