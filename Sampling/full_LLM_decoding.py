@@ -35,6 +35,9 @@ def top_p_filter(logits, p):
 
 
 def sampling_probab(logits, temperature=1.0, top_k=None, top_p=None):
+    ''''
+    Computes the final token probab distributio after appling temp, top-k, top-p
+    '''
     scaled = np.asarray(logits, dtype=float) / temperature
     if top_k:
         scaled = top_k_filter(scaled, top_k)
@@ -44,7 +47,10 @@ def sampling_probab(logits, temperature=1.0, top_k=None, top_p=None):
 
 
 def sample(logits, temperature=1.0, top_k=None, top_p=None):
-    '''think of it as a roulette wheel where we pick a token based on its probability'''
+    '''
+    Sample draws one actual token ID from the distribution using invere CDF mapping
+    
+    '''
     probabs = sampling_probab(logits, temperature, top_k, top_p)
     u = rng.random()
     cum = np.cumsum(probabs)
