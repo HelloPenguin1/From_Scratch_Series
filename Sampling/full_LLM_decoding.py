@@ -1,5 +1,5 @@
 import numpy as np
-import random
+rng = np.random.default_rng(seed=42)
 
 def softmax(logits):
     pass
@@ -34,3 +34,21 @@ def top_p_filter(logits, p):
     return out 
 
 
+def sampling_probab(logits, temperature=1.0, top_k=None, top_p=None):
+    scaled = np.asarray(logits, dtype=float) / temperature
+    if top_k:
+        scaled = top_k_filter(scaled, top_k)
+    if top_p:
+        scaled = top_p_filter(scaled, top_p)
+    return softmax(scaled)
+
+
+def sample(logits, temperature=1.0, top_k=None, top_p=None):
+    '''think of it as a roulette wheel where we pick a token based on its probability'''
+    probabs = sampling_probab(logits, temperature, top_k, top_p)
+    u = rng.random()
+    cum = np.cumsum(probabs)
+    for i in range(len(cum)):
+        if u < cum[i]:
+            return i
+    return int(np.nonzero(probabs)[0][-1])
